@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airs Car Rental | Booking & Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Airs Car Rental</h1>
+        <div class="view-toggles">
+            <button id="btnCustomer" class="toggle-btn active" onclick="switchView('customer')">Customer View</button>
+            <button id="btnOwner" class="toggle-btn" onclick="switchView('owner')">🔒 Owner Dashboard</button>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- CUSTOMER VIEW: Booking Form, Calendar & Car-->
+    <!-- ========================================== -->
+    <div id="customer-view" class="container">
+        
+        <!-- Customer Reservation Sidebar -->
+        <aside class="booking-panel" id="bookingPanel">
+            <h2>Complete Your Booking</h2>
+            <div class="success-box" id="successMessage">🎉 Booking & Payment Submitted! Our team will verify your transfer proof and identity documents shortly.</div>
+            <div class="error-box" id="errorMessage">❌ Error details go here.</div>
+            
+            <form id="booking-form">
+                <div class="form-group">
+                    <label for="carSelect">Selected Vehicle</label>
+                    <select id="carSelect" required>
+                        <option value="Proton Saga (VBC 9021)">Proton Saga Standard (VBC 9021) - RM 120/day</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pickupDate">Pick-up Date</label>
+                        <input type="date" id="pickupDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pickupTime">Pick-up Time</label>
+                        <input type="time" id="pickupTime" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="returnDate">Return Date</label>
+                        <input type="date" id="returnDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="returnTime">Return Time</label>
+                        <input type="time" id="returnTime" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="custName">Full Name (as per IC / Passport)</label>
+                    <input type="text" id="custName" placeholder="e.g., Ahmad Razak" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="custPhone">Contact Number</label>
+                    <input type="tel" id="custPhone" placeholder="e.g., +60123456789" required>
+                </div>
+
+                <div class="document-upload-section">
+                    <h3>Document Verification</h3>
+                    <p class="section-desc">Please snap and upload clear photos of your credentials.</p>
+                    <div class="form-group">
+                        <label for="icUpload" class="file-label">📸 Snap/Upload IC or Passport</label>
+                        <input type="file" id="icUpload" accept="image/*,application/pdf" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="licenseUpload" class="file-label">📸 Snap/Upload Valid Driving License</label>
+                        <input type="file" id="licenseUpload" accept="image/*,application/pdf" required>
+                    </div>
+                </div>
+
+                <div class="payment-section">
+                    <h3>Total Payment & Transfer</h3>
+                    <div class="price-summary">
+                        <div class="price-row"><span id="daysDisplay">Base Rate (1 Day)</span><strong id="baseRateDisplay">RM 120.00</strong></div>
+                        <div class="price-row"><span>Refundable Security Deposit</span><strong>RM 100.00</strong></div>
+                        <div class="price-row total-row"><span>Total Due</span><strong id="totalDueDisplay">RM 220.00</strong></div>
+                    </div>
+
+                    <div class="qr-container">
+                        <p class="qr-instruction">Scan QR Code below to pay instantly:</p>
+                        <img src="https://via.placeholder.com/150?text=Your+Bank+QR" alt="Owner Bank QR Code" class="qr-code">
+                        <p class="bank-details">
+                            <strong>Airs Car Rental Enterprise</strong><br>
+                            Maybank Account: 514X-XXXX-XXXX
+                        </p>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1.2rem;">
+                        <label for="receiptUpload" class="file-label receipt-label">🧾 Snap/Upload Proof of Payment (Receipt)</label>
+                        <input type="file" id="receiptUpload" accept="image/*,application/pdf" required>
+                    </div>
+                </div>
+
+                <div class="agreement-section">
+                    <h3>Vehicle Rental Agreement</h3>
+                    <div class="agreement-box">
+                        <p><strong>1. Driver Qualifications:</strong> The Renter certifies that they hold a valid driving license.</p>
+                        <p><strong>2. Rental Period:</strong> Late returns exceeding 30 minutes will incur RM 20/hour.</p>
+                        <p><strong>3. Vehicle Inspection:</strong> Pre-existing surface scuffs are noted. New damages are renter's liability.</p>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="termsCheck" required>
+                        <label for="termsCheck"><strong>I legally agree</strong> to the Airs Rental Agreement.</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Submit Booking Request</button>
+            </form>
+        </aside>
+
+        <!-- Right Side: Fleet Profile & Live Availability Calendar -->
+        <main class="main-content-flow">
+            
+            <!-- NEW: Live Booking Calendar View -->
+            <section class="calendar-panel">
+                <h2>📅 Vehicle Availability Calendar</h2>
+                <p class="section-desc">Check available dates below before placing your booking order.</p>
+                
+                <div class="calendar-widget">
+                    <div class="calendar-header-month">
+                        <span id="calendarMonthYear">May 2026</span>
+                    </div>
+                    <div class="calendar-legend">
+                        <span class="legend-item"><span class="legend-color available"></span> Available</span>
+                        <span class="legend-item"><span class="legend-color booked"></span> Already Booked</span>
+                    </div>
+                    <div class="calendar-grid-header">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div id="calendarDaysGrid" class="calendar-days-grid">
+                        <!-- Generated Dynamically by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <section class="fleet-container">
+                <h2>Our Fleet</h2>
+                <div class="fleet-grid">
+                    <div class="car-card">
+                        <div class="car-photo-wrapper">
+                            <img src="https://img1.icarcdn.com/09130201/gallery_new-car-carlist-proton-saga-premium-sedan-malaysia_000009130201_197e89fc_97b6_4cda_8691_7a9c1919f7b0.jpeg?smia=xTM" alt="Proton Saga Standard" class="car-photo">
+                        </div>
+                        <div class="car-details">
+                            <div class="car-header">
+                                <h3 class="car-title">Proton Saga 1.3 Standard</h3>
+                                <span class="plate-badge">VBC 9021</span>
+                            </div>
+                            <div class="rate">RM 120 <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-muted);">/ day</span></div>
+                            <div class="specs">
+                                <span>Auto</span>
+                                <span>5 Seats</span>
+                                <span>1.3L VVT</span>
+                            </div>
+                            <div class="damage-report">
+                                <strong>Damage Report:</strong> Light 5cm minor cosmetic scratch on the bottom edge of the left front passenger door. Mechanical condition 100% clean.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- OWNER VIEW: Database & Document Vault -->
+    <!-- ========================================== -->
+    <div id="owner-view" class="admin-container" style="display: none;">
+        
+        <section class="admin-section">
+            <div class="admin-header">
+                <h2>👥 Customer Bookings & Details</h2>
+                <p class="section-desc">Manage incoming bookings, review live files, and check payment status here.</p>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="customer-table">
+                    <thead>
+                        <tr>
+                            <th>Customer Info</th>
+                            <th>Rental Dates</th>
+                            <th>Vehicle & Payment</th>
+                            <th>Verification Documents</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerDatabaseBody">
+                        <!-- Default Dummy Row -->
+                        <tr>
+                            <td>
+                                <strong>Ali bin Abu</strong><br>
+                                <span class="text-sm">019-8765432</span>
+                            </td>
+                            <td>
+                                <span class="text-sm"><strong>In:</strong> 25/05/2026</span><br>
+                                <span class="text-sm"><strong>Out:</strong> 28/05/2026</span>
+                            </td>
+                            <td>
+                                <span class="text-sm">Proton Saga</span><br>
+                                <strong>RM 460.00</strong>
+                            </td>
+                            <td>
+                                <div class="doc-links">
+                                    <button class="doc-btn" onclick="window.open('https://via.placeholder.com/600x800?text=Sample+IC+Copy', '_blank')">👁️ View IC</button>
+                                    <button class="doc-btn" onclick="window.open('https://via.placeholder.com/600x800?text=Sample+Driving+License', '_blank')">👁️ View License</button>
+                                    <button class="doc-btn receipt-btn" onclick="window.open('https://via.placeholder.com/500x700?text=Sample+Bank+Receipt', '_blank')">💰 View Receipt</button>
+                                </div>
+                            </td>
+                            <td><span class="status-badge pending">Approved Baseline</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Secure Owner Document Storage Vault -->
+        <section class="owner-vault admin-section">
+            <h2>📁 Owner Document Vault</h2>
+            <p class="section-desc">Keep your legal vehicle documentation backed up, organized, and secure in one reliable place. (Hidden from customers)</p>
+            
+            <div class="vault-grid">
+                <div class="vault-card">
+                    <h4>Car Insurance Policy</h4>
+                    <p class="vault-status ready">✓ Policy Active</p>
+                    <span class="vault-meta">Expires: 12 Dec 2026</span>
+                    <input type="file" id="insuranceDoc" class="vault-input">
+                    <label for="insuranceDoc" class="vault-btn">Update Policy File</label>
+                </div>
+
+                <div class="vault-card">
+                    <h4>Road Tax Certificate</h4>
+                    <p class="vault-status ready">✓ Valid & Active</p>
+                    <span class="vault-meta">Expires: 18 Oct 2026</span>
+                    <input type="file" id="roadtaxDoc" class="vault-input">
+                    <label for="roadtaxDoc" class="vault-btn">Update Road Tax</label>
+                </div>
+
+                <div class="vault-card">
+                    <h4>Vehicle Registration & Grants</h4>
+                    <p class="vault-status warning">⚠ Update Required</p>
+                    <span class="vault-meta">Last uploaded: 6 months ago</span>
+                    <input type="file" id="grantDoc" class="vault-input">
+                    <label for="grantDoc" class="vault-btn alert-btn">Upload Copy</label>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        &copy; 2026 Airs Car Rental System. All rights reserved.
+    </footer>
+
+    <script>
+        // --- CALENDAR & RESERVATION CORE ENGINE ---
+        // Preloaded booked dates based on baseline dummy customer data (YYYY-MM-DD format)
+        let bookedDatesRegistry = ["2026-05-25", "2026-05-26", "2026-05-27", "2026-05-28"];
+        
+        // Dynamic Target: May 2026
+        const currentYear = 2026;
+        const currentMonth = 4; // JavaScript months run 0-11 (4 = May)
+
+        function renderAvailabilityCalendar() {
+            const gridContainer = document.getElementById('calendarDaysGrid');
+            gridContainer.innerHTML = '';
+            
+            // Get first day of May 2026 and length of month
+            const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+            const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            // Generate empty structural padding tiles for calendar start layout
+            for (let i = 0; i < firstDayIndex; i++) {
+                const blankTile = document.createElement('div');
+                blankTile.classList.add('calendar-day-tile', 'empty');
+                gridContainer.appendChild(blankTile);
+            }
+            
+            // Build out day interactive items
+            for (let day = 1; day <= totalDays; day++) {
+                const dayTile = document.createElement('div');
+                dayTile.classList.add('calendar-day-tile');
+                dayTile.textContent = day;
+                
+                // Construct standard YYYY-MM-DD string match key
+                const dateString = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                if (bookedDatesRegistry.includes(dateString)) {
+                    dayTile.classList.add('booked');
+                    dayTile.title = "Unavailable - Already Reserved";
+                } else {
+                    dayTile.classList.add('available');
+                    dayTile.title = "Available for Rental";
+                }
+                
+                gridContainer.appendChild(dayTile);
+            }
+        }
+
+        // Generate entire sequence array of intermediate days between start/end parameters
+        function getDatesInRange(startStr, endStr) {
+            const dateArray = [];
+            let currentDate = new Date(startStr);
+            const stopDate = new Date(endStr);
+            while (currentDate <= stopDate) {
+                dateArray.push(currentDate.toISOString().split('T')[0]);
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            return dateArray;
+        }
+
+        // --- VIEW TOGGLE LOGIC ---
+        function switchView(view) {
+            const customerView = document.getElementById('customer-view');
+            const ownerView = document.getElementById('owner-view');
+            const btnCustomer = document.getElementById('btnCustomer');
+            const btnOwner = document.getElementById('btnOwner');
+
+            if (view === 'customer') {
+                customerView.style.display = 'grid';
+                ownerView.style.display = 'none';
+                btnCustomer.classList.add('active');
+                btnOwner.classList.remove('active');
+                renderAvailabilityCalendar(); // Ensure calendar redraws correctly
+            } else {
+                customerView.style.display = 'none';
+                ownerView.style.display = 'block';
+                btnOwner.classList.add('active');
+                btnCustomer.classList.remove('active');
+            }
+        }
+
+        // --- AUTO CALCULATE PRICE LOGIC ---
+        const pickupDateInput = document.getElementById('pickupDate');
+        const returnDateInput = document.getElementById('returnDate');
+        const daysDisplay = document.getElementById('daysDisplay');
+        const baseRateDisplay = document.getElementById('baseRateDisplay');
+        const totalDueDisplay = document.getElementById('totalDueDisplay');
+        
+        const dailyRate = 120;
+        const deposit = 100;
+        let currentGrandTotal = 220;
+
+        // Force minimal setup requirements based on context calendar parameters
+        pickupDateInput.min = "2026-05-01";
+        pickupDateInput.max = "2026-05-31";
+        returnDateInput.min = "2026-05-01";
+        returnDateInput.max = "2026-05-31";
+
+        function calculateTotal() {
+            const pickupDate = new Date(pickupDateInput.value);
+            const returnDate = new Date(returnDateInput.value);
+            
+            if (pickupDateInput.value && returnDateInput.value && returnDate >= pickupDate) {
+                const timeDiff = returnDate.getTime() - pickupDate.getTime();
+                let diffDays = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                if (diffDays === 0) diffDays = 1;
+                
+                const totalBase = diffDays * dailyRate;
+                currentGrandTotal = totalBase + deposit;
+                
+                daysDisplay.textContent = `Base Rate (${diffDays} Day${diffDays > 1 ? 's' : ''})`;
+                baseRateDisplay.textContent = `RM ${totalBase.toFixed(2)}`;
+                totalDueDisplay.textContent = `RM ${currentGrandTotal.toFixed(2)}`;
+            } else {
+                daysDisplay.textContent = 'Base Rate (1 Day)';
+                baseRateDisplay.textContent = `RM ${dailyRate.toFixed(2)}`;
+                currentGrandTotal = dailyRate + deposit;
+                totalDueDisplay.textContent = `RM ${currentGrandTotal.toFixed(2)}`;
+            }
+        }
+
+        pickupDateInput.addEventListener('change', calculateTotal);
+        returnDateInput.addEventListener('change', calculateTotal);
+
+        // --- FORM SUBMIT & LIVE ATTACHMENT POINTER HANDLING ---
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            const msg = document.getElementById('successMessage');
+            const errBox = document.getElementById('errorMessage');
+            msg.style.display = 'none';
+            errBox.style.display = 'none';
+
+            const pDate = document.getElementById('pickupDate').value;
+            const rDate = document.getElementById('returnDate').value;
+
+            // 1. Double check range collision criteria against registry values
+            const requestedRange = getDatesInRange(pDate, rDate);
+            let hasOverlap = requestedRange.some(date => bookedDatesRegistry.includes(date));
+
+            if (hasOverlap) {
+                errBox.textContent = "❌ Selected dates contain days that are already booked! Please check the Availability Calendar.";
+                errBox.style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return; // Stop form submission processing immediately
+            }
+
+            // 2. Safely extract files and convert them into accessible temporary direct URLs
+            const icFile = document.getElementById('icUpload').files[0];
+            const licenseFile = document.getElementById('licenseUpload').files[0];
+            const receiptFile = document.getElementById('receiptUpload').files[0];
+
+            let icUrl = icFile ? URL.createObjectURL(icFile) : "#";
+            let licenseUrl = licenseFile ? URL.createObjectURL(licenseFile) : "#";
+            let receiptUrl = receiptFile ? URL.createObjectURL(receiptFile) : "#";
+
+            // 3. Extract Form Fields
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            
+            // 4. Update core registry with newly reserved dates and refresh system calendar display
+            requestedRange.forEach(d => bookedDatesRegistry.push(d));
+            renderAvailabilityCalendar();
+
+            // 5. Append New Information Row directly inside Dashboard UI Layout
+            const tableBody = document.getElementById('customerDatabaseBody');
+            const newRow = document.createElement('tr');
+            
+            const formattedPDate = pDate ? new Date(pDate).toLocaleDateString('en-GB') : 'N/A';
+            const formattedRDate = rDate ? new Date(rDate).toLocaleDateString('en-GB') : 'N/A';
+
+            newRow.innerHTML = `
+                <td>
+                    <strong>${name}</strong><br>
+                    <span class="text-sm">${phone}</span>
+                </td>
+                <td>
+                    <span class="text-sm"><strong>In:</strong> ${formattedPDate}</span><br>
+                    <span class="text-sm"><strong>Out:</strong> ${formattedRDate}</span>
+                </td>
+                <td>
+                    <span class="text-sm">Proton Saga</span><br>
+                    <strong>RM ${currentGrandTotal.toFixed(2)}</strong>
+                </td>
+                <td>
+                    <div class="doc-links">
+                        <button class="doc-btn" onclick="window.open('${icUrl}', '_blank')">👁️ View IC</button>
+                        <button class="doc-btn" onclick="window.open('${licenseUrl}', '_blank')">👁️ View License</button>
+                        <button class="doc-btn receipt-btn" onclick="window.open('${receiptUrl}', '_blank')">💰 View Receipt</button>
+                    </div>
+                </td>
+                <td><span class="status-badge new">NEW BOOKING</span></td>
+            `;
+            
+            tableBody.insertBefore(newRow, tableBody.firstChild);
+
+            // 6. Reset UI states back to standard layout defaults
+            msg.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            this.reset();
+            calculateTotal(); 
+            setTimeout(() => { msg.style.display = 'none'; }, 7000);
+        });
+
+        // Initialize display engine on start configuration loops
+        renderAvailabilityCalendar();
+    </script>
+</body>
+</html>
